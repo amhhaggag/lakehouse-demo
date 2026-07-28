@@ -9,6 +9,17 @@ that both engines read and write.
 Everything you need is in this repository. The stack uses its own compose project, network,
 volumes and `4xxxx` host ports, so it won't collide with anything else you have running.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/architecture-light.svg">
+    <img alt="Spark loads a 5M-row CSV into one Apache Iceberg table on MinIO AIStor; Trino reads and writes the same table through the same Iceberg REST catalog." src="docs/architecture-light.svg" width="900">
+  </picture>
+</p>
+
+All the figures in that diagram are measured, not aspirational — see
+[`DEMO.md`](./DEMO.md) for the run that produced them.
+
 ---
 
 ## Quick start

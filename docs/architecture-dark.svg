@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" role="img" aria-label="Architecture diagram: a CSV file is loaded by Apache Spark into a single Apache Iceberg table stored in MinIO AIStor, which also serves the Iceberg REST catalog; Trino reads and writes the same table.">
+  <title>Lakehouse demo architecture</title>
+
+  <style>
+    .t     { font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m     { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    .h1    { font-size: 16px; font-weight: 650; fill: #e6edf3; }
+    .h2    { font-size: 13px; font-weight: 650; fill: #e6edf3; }
+    .body  { font-size: 12px; fill: #e6edf3; }
+    .mute  { font-size: 11.5px; fill: #9198a1; }
+    .tag   { font-size: 11.5px; fill: #9198a1; }
+    .bus   { font-size: 11.5px; fill: #9198a1; }
+  </style>
+
+  <!-- ── source CSV, feeding Spark ──────────────────────────────── -->
+  <rect x="90" y="10" width="300" height="44" rx="8" fill="#0d1117" stroke="#3d444d" stroke-dasharray="4 3"/>
+  <text class="m mute" x="240" y="30" text-anchor="middle">trips_5m.csv</text>
+  <text class="t mute" x="240" y="46" text-anchor="middle">5,000,000 rows · 407 MB of raw CSV</text>
+
+  <line x1="240" y1="54" x2="240" y2="80" stroke="#6e7681" stroke-width="1.5"/>
+  <polygon points="240,88 234.5,77 245.5,77" fill="#6e7681"/>
+
+  <!-- ── the point of the whole thing ───────────────────────────── -->
+  <text class="t h2"   x="810" y="28" text-anchor="end">no export. no import.</text>
+  <text class="t mute" x="810" y="48" text-anchor="end">no second copy of the data.</text>
+
+  <!-- ── engines ────────────────────────────────────────────────── -->
+  <rect x="90" y="90" width="300" height="112" rx="10" fill="#151b23" stroke="#3d444d"/>
+  <path d="M100 90 h280 a10 10 0 0 1 10 10 v0 h-300 v0 a10 10 0 0 1 10 -10 z" fill="#ff7a45"/>
+  <text class="t h1"   x="112" y="126">Apache Spark</text>
+  <text class="t mute" x="112" y="145">batch load · spark-sql · Spark 3.5.4</text>
+  <text class="t body" x="112" y="168">writes 5,000,000 rows in ~8 s</text>
+  <text class="m tag"  x="112" y="188">demo.nyc.trips</text>
+
+  <rect x="510" y="90" width="300" height="112" rx="10" fill="#151b23" stroke="#3d444d"/>
+  <path d="M520 90 h280 a10 10 0 0 1 10 10 v0 h-300 v0 a10 10 0 0 1 10 -10 z" fill="#818cf8"/>
+  <text class="t h1"   x="532" y="126">Trino</text>
+  <text class="t mute" x="532" y="145">interactive SQL · Trino 477</text>
+  <text class="t body" x="532" y="168">6 aggregations over 5M rows in 4.8 s</text>
+  <text class="m tag"  x="532" y="188">iceberg.nyc.trips</text>
+
+  <!-- ── shared bus ─────────────────────────────────────────────── -->
+  <line x1="240" y1="202" x2="240" y2="246" stroke="#6e7681" stroke-width="1.5"/>
+  <line x1="660" y1="202" x2="660" y2="246" stroke="#6e7681" stroke-width="1.5"/>
+  <line x1="240" y1="246" x2="660" y2="246" stroke="#6e7681" stroke-width="1.5"/>
+  <text class="t bus" x="450" y="232" text-anchor="middle">one physical table — both engines read and write it</text>
+
+  <line x1="450" y1="246" x2="450" y2="266" stroke="#6e7681" stroke-width="1.5"/>
+  <polygon points="450,274 444.5,263 455.5,263" fill="#6e7681"/>
+
+  <!-- ── MinIO AIStor ───────────────────────────────────────────── -->
+  <rect x="60" y="278" width="780" height="266" rx="12" fill="#151b23" stroke="#f0596f" stroke-width="1.5"/>
+  <path d="M72 278 h756 a12 12 0 0 1 12 12 v0 h-780 v0 a12 12 0 0 1 12 -12 z" fill="#f0596f"/>
+  <text class="t h1"   x="84" y="312">MinIO AIStor</text>
+  <text class="t mute" x="84" y="331">object store <tspan class="m">+</tspan> native Iceberg REST catalog — no Hive Metastore, no Postgres</text>
+
+  <rect x="84" y="348" width="732" height="56" rx="8" fill="#0d1117" stroke="#3d444d"/>
+  <text class="t h2"   x="104" y="372">Iceberg REST catalog</text>
+  <text class="m mute" x="104" y="391">http://minio:9000/_iceberg  ·  SigV4, signing name s3tables</text>
+
+  <rect x="84" y="418" width="356" height="98" rx="8" fill="#0d1117" stroke="#3d444d"/>
+  <text class="m h2"   x="104" y="444">data/</text>
+  <text class="t mute" x="104" y="465">90 Parquet files — one per pickup day</text>
+  <text class="t mute" x="104" y="484">64 MiB  ·  6.4× smaller than the CSV</text>
+
+  <rect x="460" y="418" width="356" height="98" rx="8" fill="#0d1117" stroke="#3d444d"/>
+  <text class="m h2"   x="480" y="444">metadata/</text>
+  <text class="t mute" x="480" y="465">manifests, manifest lists, table state</text>
+  <text class="t mute" x="480" y="484">4 files  ·  this is the whole “database”</text>
+
+  <text class="m mute" x="450" y="533" text-anchor="middle">s3://demo/&lt;table-id&gt;/</text>
+</svg>
