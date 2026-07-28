@@ -1,0 +1,6 @@
+# Local config and credentials
+.env
+minio.license
+
+# Generated demo dataset (~400 MB) — rebuild with: python3 generate_trips.py
+data/*.csv
